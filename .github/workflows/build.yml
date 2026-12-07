@@ -9,10 +9,10 @@ on:
 
 jobs:
   build:
-    # macos-15 (arm64) is much more available than the scarce Intel images.
+    # Intel image: the arm64 pool had no free runner.
     # The kext itself is cross-built for x86_64, which Xcode handles fine:
     # MacKernelSDK's headers abort under arm64, so ARCHS must be pinned.
-    runs-on: macos-15
+    runs-on: macos-15-intel
 
     steps:
       - name: Checkout

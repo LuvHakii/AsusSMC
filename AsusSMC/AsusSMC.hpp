@@ -75,6 +75,7 @@ public:
     bool init(OSDictionary *dictionary) override;
     bool start(IOService *provider) override;
     void stop(IOService *provider) override;
+    void systemWillShutdown(IOOptionBits specifier) override;
     IOService *probe(IOService *provider, SInt32 *score) override;
     IOReturn message(uint32_t type, IOService *provider, void *argument) override;
     IOReturn setProperties(OSObject *properties) override;
@@ -285,6 +286,7 @@ private:
     // report. Resolved lazily because the keyboard is enumerated by USB well
     // after the ACPI device this driver matches on.
     IOHIDDevice *kbdHIDDevice {nullptr};
+    bool shuttingDown {false};
     // Diagnostics: the EC raises many notifications and we need to know which
     // ones actually arrive on macOS. Read back with
     //   ioreg -rn AsusSMC -l | grep AsusSMCKey

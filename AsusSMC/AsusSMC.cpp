@@ -222,6 +222,15 @@ void AsusSMC::stop(IOService *provider) {
     return;
 }
 
+// A synchronous report into the DriverKit HID device during teardown can block shutdown.
+void AsusSMC::systemWillShutdown(IOOptionBits specifier) {
+    shuttingDown = true;
+    if (poller) {
+        poller->cancelTimeout();
+    }
+    super::systemWillShutdown(specifier);
+}
+
 IOReturn AsusSMC::setProperties(OSObject *properties) {
     auto dict = OSDynamicCast(OSDictionary, properties);
     auto key = dict ? OSDynamicCast(OSNumber, dict->getObject("AsusKey")) : nullptr;
@@ -542,7 +551,7 @@ bool AsusSMC::ensureKbdHIDDevice() {
  *  @return kIOReturnSuccess when the report left the machine.
  */
 int AsusSMC::sendKbdBacklightViaHID(uint8_t level) {
-    if (!ensureKbdHIDDevice()) {
+    if (shuttingDown || !ensureKbdHIDDevice() || kbdHIDDevice->isInactive()) {
         return kIOReturnNotReady;
     }
 
